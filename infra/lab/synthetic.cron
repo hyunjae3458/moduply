@@ -1,0 +1,2 @@
+# Ubuntu EC2 in UTC, 09:05, 15:05, 21:05 KST
+5 0,6,12 * * * ubuntu cd /home/ubuntu/lab/infra/lab && /usr/bin/flock -n /tmp/moduply-activity.lock /usr/bin/timeout 90 /usr/bin/python3 activity.py >> /home/ubuntu/lab/activity.log 2>&1

@@ -61,11 +61,6 @@ public class SportsDbClient {
     return fetchEventsByDay(date, null, null);
   }
 
-  @Retryable(
-      retryFor = ContentException.class,
-      maxAttempts = 3,
-      backoff = @Backoff(delay = 1000, multiplier = 2)
-  )
   public SportsDbEventListResponse fetchEventsByDay(
       LocalDate date,
       String sport,

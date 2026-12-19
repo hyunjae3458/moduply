@@ -85,7 +85,8 @@ public class SecurityConfig {
                 // 정적 리소스 접근 인증 불필요
                 .requestMatchers(
                     "/",
-                    "/index.html",
+                    "/index.html", "/ready", "/sign-in", "/sign-up", "/contents", "/playlists", "/profiles",
+                    "/contents/*", "/playlists/*", "/profiles/*",
                     "/favicon.svg",
                     "/placeholder-movie.png",
                     "/assets/**"

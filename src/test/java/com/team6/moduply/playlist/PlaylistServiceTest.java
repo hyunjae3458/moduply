@@ -44,7 +44,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
-import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
@@ -99,14 +98,14 @@ class PlaylistServiceTest {
     );
 
     given(playlistRepository.save(any(Playlist.class))).willReturn(savedPlaylist);
-    given(playlistMapper.toDto(any(), any(), anyLong(), anyBoolean(), any())).willReturn(expectedDto);
+    given(playlistMapper.toDto(any(), any(), anyBoolean(), any())).willReturn(expectedDto);
     given(userRepository.findById(ownerId)).willReturn(Optional.of(user("owner")));
 
     // when
     PlaylistDto result = playlistService.create(request, ownerId);
 
     // then
-    verify(playlistMapper).toDto(eq(savedPlaylist), any(), anyLong(), anyBoolean(), any());
+    verify(playlistMapper).toDto(eq(savedPlaylist), any(), anyBoolean(), any());
     assertThat(result.title()).isEqualTo("내 최애 영화");
     assertThat(result.description()).isEqualTo("비 오는 날 보기 좋은 영화들");
   }
@@ -146,7 +145,7 @@ class PlaylistServiceTest {
     );
 
     given(playlistRepository.findById(playlistId)).willReturn(Optional.of(playlist));
-    given(playlistMapper.toDto(any(), any(), anyLong(), anyBoolean(), any())).willReturn(expectedDto);
+    given(playlistMapper.toDto(any(), any(), anyBoolean(), any())).willReturn(expectedDto);
 
     // when
     PlaylistDto result = playlistService.update(playlistId, request, ownerId);
@@ -156,7 +155,7 @@ class PlaylistServiceTest {
     assertThat(result.description()).isEqualTo("수정된 설명");
     assertThat(playlist.getTitle()).isEqualTo("수정된 제목");
     assertThat(playlist.getDescription()).isEqualTo("수정된 설명");
-    verify(playlistMapper).toDto(eq(playlist), any(), anyLong(), anyBoolean(), any());
+    verify(playlistMapper).toDto(eq(playlist), any(), anyBoolean(), any());
   }
 
   @Test
@@ -276,7 +275,7 @@ class PlaylistServiceTest {
     );
 
     given(playlistRepository.findById(playlistId)).willReturn(Optional.of(playlist));
-    given(playlistMapper.toDto(any(), any(), anyLong(), anyBoolean(), any())).willReturn(expectedDto);
+    given(playlistMapper.toDto(any(), any(), anyBoolean(), any())).willReturn(expectedDto);
 
     // when
     PlaylistDto result = playlistService.findById(playlistId, null);
@@ -284,7 +283,7 @@ class PlaylistServiceTest {
     // then
     assertThat(result.title()).isEqualTo("내 최애 영화");
     assertThat(result.description()).isEqualTo("비 오는 날 보기 좋은 영화들");
-    verify(playlistMapper).toDto(eq(playlist), any(), anyLong(), anyBoolean(), any());
+    verify(playlistMapper).toDto(eq(playlist), any(), anyBoolean(), any());
   }
 
   @Test
@@ -314,11 +313,10 @@ class PlaylistServiceTest {
 
     given(playlistRepository.findById(playlistId)).willReturn(Optional.of(playlist));
     given(userRepository.findById(ownerId)).willReturn(Optional.of(mockUser));
-    given(playlistSubscriptionRepository.countByPlaylist(playlist)).willReturn(0L);
     given(playlistSubscriptionRepository.existsByPlaylistAndSubscriberId(playlist, currentUserId)).willReturn(false);
     given(playlistContentRepository.findAllByPlaylist(playlist)).willReturn(List.of(playlistContent));
     given(contentRepository.findAllById(any())).willReturn(List.of(content));
-    given(playlistMapper.toDto(any(), any(), anyLong(), anyBoolean(), any())).willReturn(expectedDto);
+    given(playlistMapper.toDto(any(), any(), anyBoolean(), any())).willReturn(expectedDto);
 
     // when
     PlaylistDto result = playlistService.findById(playlistId, currentUserId);
@@ -328,7 +326,7 @@ class PlaylistServiceTest {
     verify(playlistContentRepository).findAllByPlaylist(playlist);
     verify(contentRepository).findAllById(any());
     verify(playlistMapper).toDto(
-        eq(playlist), any(), anyLong(), anyBoolean(),
+        eq(playlist), any(), anyBoolean(),
         argThat(contents -> contents.size() == 1 && contents.get(0).title().equals("영화제목"))
     );
   }
@@ -369,7 +367,7 @@ class PlaylistServiceTest {
 
     given(playlistQDSLRepository.findAllWithCursor(request)).willReturn(List.of(playlist));
     given(playlistQDSLRepository.countWithCondition(request)).willReturn(1L);
-    given(playlistMapper.toDto(any(), any(), anyLong(), anyBoolean(), any())).willReturn(dto);
+    given(playlistMapper.toDto(any(), any(), anyBoolean(), any())).willReturn(dto);
 
     // when
     CursorResponse<PlaylistDto> result = playlistService.findAll(request, null);
@@ -402,7 +400,7 @@ class PlaylistServiceTest {
     // limit+1개 반환 (sentinel)
     given(playlistQDSLRepository.findAllWithCursor(request)).willReturn(new ArrayList<>(List.of(playlist1, playlist2)));
     given(playlistQDSLRepository.countWithCondition(request)).willReturn(2L);
-    given(playlistMapper.toDto(eq(playlist1), any(), anyLong(), anyBoolean(), any())).willReturn(dto1);
+    given(playlistMapper.toDto(eq(playlist1), any(), anyBoolean(), any())).willReturn(dto1);
 
     // when
     CursorResponse<PlaylistDto> result = playlistService.findAll(request, null);
@@ -437,8 +435,8 @@ class PlaylistServiceTest {
     // limit개만 반환 (마지막 페이지)
     given(playlistQDSLRepository.findAllWithCursor(request)).willReturn(List.of(playlist1, playlist2));
     given(playlistQDSLRepository.countWithCondition(request)).willReturn(2L);
-    given(playlistMapper.toDto(eq(playlist1), any(), anyLong(), anyBoolean(), any())).willReturn(dto1);
-    given(playlistMapper.toDto(eq(playlist2), any(), anyLong(), anyBoolean(), any())).willReturn(dto2);
+    given(playlistMapper.toDto(eq(playlist1), any(), anyBoolean(), any())).willReturn(dto1);
+    given(playlistMapper.toDto(eq(playlist2), any(), anyBoolean(), any())).willReturn(dto2);
 
     // when
     CursorResponse<PlaylistDto> result = playlistService.findAll(request, null);
@@ -661,11 +659,10 @@ class PlaylistServiceTest {
     given(playlistQDSLRepository.findAllWithCursor(request)).willReturn(List.of(playlist));
     given(playlistQDSLRepository.countWithCondition(request)).willReturn(1L);
     given(userRepository.findAllByIdWithProfileImg(any())).willReturn(List.of());
-    given(playlistSubscriptionRepository.countByPlaylistIds(any())).willReturn(List.of());
     given(playlistContentRepository.findAllByPlaylistIn(any())).willReturn(List.of());
     given(playlistSubscriptionRepository.findSubscribedPlaylistIdsBySubscriberIdAndPlaylistIdIn(
         eq(currentUserId), any())).willReturn(List.of(playlistId));
-    given(playlistMapper.toDto(any(), any(), anyLong(), eq(true), any())).willReturn(dto);
+    given(playlistMapper.toDto(any(), any(), eq(true), any())).willReturn(dto);
 
     // when
     CursorResponse<PlaylistDto> result = playlistService.findAll(request, currentUserId);

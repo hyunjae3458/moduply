@@ -1,0 +1,29 @@
+management:
+  server:
+    port: 9091
+  endpoints:
+    web:
+      exposure:
+        include: prometheus
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+        hikaricp.connections.acquire: true
+        hikaricp.connections.usage: true
+spring:
+  datasource:
+    hikari:
+      maximum-pool-size: 8
+      minimum-idle: 2
+  autoconfigure:
+    exclude: org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration
+moduply:
+  search:
+    disabled: true
+    rebuild-on-startup: false
+  content:
+    batch:
+      import:
+        resume-tmdb: true
+        daily-soccer-only: true

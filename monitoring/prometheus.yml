@@ -1,0 +1,12 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+scrape_configs:
+  - job_name: moduply
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ['app:9091']
+        labels: {environment: lab}
+  - job_name: host
+    static_configs:
+      - targets: ['node:9100']

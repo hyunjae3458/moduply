@@ -70,6 +70,17 @@ class ContentImportStartupRunnerTest {
     });
   }
 
+  @Test
+  void importWhenOnlyConfiguredFixtureExists() throws Exception {
+    var id = java.util.UUID.randomUUID();
+    given(properties.getInitialIgnoredContentId()).willReturn(id);
+    given(contentRepository.count()).willReturn(1L, 3L);
+    given(contentRepository.existsById(id)).willReturn(true);
+    runner().run();
+    verify(jobLauncher).run(eq(tmdbContentImportJob), org.mockito.Mockito.any());
+    verify(jobLauncher).run(eq(sportsDbContentImportJob), org.mockito.Mockito.any());
+  }
+
   private ContentImportStartupRunner runner() {
     return new ContentImportStartupRunner(
         jobLauncher,

@@ -15,7 +15,38 @@
 
 - [📎 팀 협업 문서 (Notion)](https://app.notion.com/p/6-511fa6ca4c4482258b0c01401ed10b2e?source=copy_link)
 
+## 실행과 설계 가이드
 
+| 목적 | 문서 |
+|---|---|
+| 로컬 실행과 환경변수 | [실행 방법](#로컬-실행) · [Spring 설정](src/main/resources/README.md) |
+| AWS 실험 환경 구축과 배포 | [Terraform](infra/terraform/README.md) · [Docker Compose 배포](infra/lab/README.md) |
+| 성능 측정 | [Prometheus와 Grafana](monitoring/README.md) · [k6](k6/README.md) · [격리 실험](k6/isolated/README.md) |
+| 구독자순 조회 설계 | [선택 근거와 측정 결과](docs/playlist-ranking.md) · [기존 DB 이관](src/main/resources/db/README.md) |
+
+### 로컬 실행
+
+JDK 17과 Docker Compose v2를 준비합니다. 아래 구성은 PostgreSQL과 Redis를 실행하고 Spring 이벤트와 DB 검색을 사용합니다.
+
+1. 저장소 루트에서 `cp -n .env.example .env`로 로컬 설정을 준비합니다. [필수 설정](src/main/resources/README.md)을 채우고 DB 접속 대상이 로컬인지 확인합니다.
+2. 처음 생성한 PostgreSQL 볼륨은 [schema.sql](src/main/resources/schema.sql)로 초기화됩니다. 기존 볼륨은 [이관 절차](src/main/resources/db/README.md)를 먼저 확인합니다.
+3. 아래 명령으로 인프라와 앱을 실행합니다. 예시에서는 외부 콘텐츠 수집을 끕니다.
+
+```bash
+docker compose -f docker-compose-db.yml up -d postgres-db redis
+docker compose -f docker-compose-db.yml ps
+./gradlew bootRun --args='--spring.profiles.active=local --moduply.async.event.type=spring --moduply.search.disabled=true --moduply.search.rebuild-on-startup=false --moduply.content.batch.import.enabled=false --moduply.content.batch.import.initial-import-enabled=false'
+```
+
+[로컬 홈](http://localhost:8080/)에서 확인합니다. `curl -fsS http://localhost:8080/ready`는 웹 프로세스의 응답만 확인합니다. DB 조회는 로그인 후 목록 화면에서 확인합니다. 종료할 때는 앱을 중지한 다음 `docker compose -f docker-compose-db.yml stop postgres-db redis`를 실행합니다.
+
+| 루트 파일 | 역할 |
+|---|---|
+| [build.gradle](build.gradle) · [settings.gradle](settings.gradle) | Java 의존성, 테스트, 패키징과 프로젝트 이름 |
+| [Dockerfile](Dockerfile) · [.dockerignore](.dockerignore) | 앱 이미지 빌드와 빌드 컨텍스트 제외 규칙 |
+| [docker-compose-db.yml](docker-compose-db.yml) | 로컬 PostgreSQL, Redis 및 선택적 Kafka 환경 |
+| [docker-compose-k6.yml](docker-compose-k6.yml) | 기존 k6 부하 발생 및 지표 수집 환경 |
+| [.env.example](.env.example) | 로컬 환경변수 작성 예시 |
 
 ## 👤 팀원 구성
 

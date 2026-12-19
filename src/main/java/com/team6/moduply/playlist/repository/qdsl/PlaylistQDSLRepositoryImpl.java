@@ -1,8 +1,6 @@
 package com.team6.moduply.playlist.repository.qdsl;
 
 import com.querydsl.core.types.dsl.BooleanExpression;
-import com.querydsl.core.types.dsl.Expressions;
-import com.querydsl.core.types.dsl.NumberExpression;
 import com.querydsl.jpa.JPAExpressions;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import com.team6.moduply.common.pagination.SortDirection;
@@ -26,12 +24,12 @@ public class PlaylistQDSLRepositoryImpl implements PlaylistQDSLRepository {
 
   @Override
   public List<Playlist> findAllWithCursor(PlaylistSearchRequest request) {
-    QPlaylistSubscription subscription = QPlaylistSubscription.playlistSubscription;
-
-    NumberExpression<Long> subscriberCount = Expressions.numberTemplate(Long.class,
-        "({0})", JPAExpressions.select(subscription.count())
-            .from(subscription)
-            .where(subscription.playlist.id.eq(playlist.id)));
+    boolean ascending = request.sortDirection() == SortDirection.ASCENDING;
+    var order = switch (request.sortBy()) {
+      case subscribeCount -> ascending ? playlist.subscriberCount.asc() : playlist.subscriberCount.desc();
+      case createdAt -> ascending ? playlist.createdAt.asc() : playlist.createdAt.desc();
+      case updatedAt -> ascending ? playlist.updatedAt.asc() : playlist.updatedAt.desc();
+    };
 
     var query = queryFactory.selectFrom(playlist)
         .where(
@@ -40,20 +38,7 @@ public class PlaylistQDSLRepositoryImpl implements PlaylistQDSLRepository {
             cursorCondition(request),
             subscriberIdCondition(request.subscriberIdEqual())
         )
-        .orderBy(
-            request.sortBy() == PlaylistSortBy.subscribeCount
-                ? (request.sortDirection() == SortDirection.ASCENDING
-                ? subscriberCount.asc()
-                : subscriberCount.desc())
-                : request.sortBy() == PlaylistSortBy.createdAt
-                    ? (request.sortDirection() == SortDirection.ASCENDING
-                    ? playlist.createdAt.asc()
-                    : playlist.createdAt.desc())
-                    : (request.sortDirection() == SortDirection.ASCENDING
-                        ? playlist.updatedAt.asc()
-                        : playlist.updatedAt.desc()),
-            playlist.id.asc()
-        )
+        .orderBy(order, playlist.id.asc())
         .limit(request.limit() + 1);
 
     return query.fetch();

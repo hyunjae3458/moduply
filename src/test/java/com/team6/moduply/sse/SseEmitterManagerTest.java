@@ -1,5 +1,9 @@
 package com.team6.moduply.sse;
 
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 import com.team6.moduply.notification.dto.NotificationDto;
 import com.team6.moduply.notification.enums.NotificationLevel;
 import java.io.IOException;
@@ -11,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.slf4j.LoggerFactory;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
@@ -22,6 +27,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
@@ -159,7 +165,7 @@ class SseEmitterManagerTest {
 
   @Test
   @DisplayName("lastEventId가 있으면 유실 알림 재전송을 시도한다.")
-  void connect_with_last_event_id_sends_missed_notifications() {
+  void connect_with_last_event_id_sends_missed_notifications() throws IOException {
     // given
     UUID userId = UUID.randomUUID();
     String lastEventId = Instant.now() + ":" + UUID.randomUUID();
@@ -187,7 +193,68 @@ class SseEmitterManagerTest {
     sseEmitterManager.send(userId, "test");
 
     // then
-    verify(mockEmitter).completeWithError(any());
+    verify(mockEmitter, never()).completeWithError(any());
     assertDoesNotThrow(() -> sseEmitterManager.send(userId, "test"));
+  }
+
+  @Test
+  void heartbeatWriteFailureDoesNotCompleteTwice() throws IOException {
+    UUID id = UUID.randomUUID();
+    SseEmitter emitter = mock(SseEmitter.class);
+    var map = new java.util.concurrent.ConcurrentHashMap<>(Map.of(id, emitter));
+    ReflectionTestUtils.setField(sseEmitterManager, "emitters", map);
+    doThrow(new IOException("Broken pipe")).when(emitter).send(any(SseEmitter.SseEventBuilder.class));
+    sseEmitterManager.sendHeartbeat();
+    sseEmitterManager.sendHeartbeat();
+    assertThat(map).isEmpty();
+    verify(emitter).send(any(SseEmitter.SseEventBuilder.class));
+    verify(emitter, never()).completeWithError(any());
+  }
+
+  @Test
+  void missedNotificationFailureRemovesEmitter() throws IOException {
+    UUID id = UUID.randomUUID();
+    doThrow(new IOException("Connection reset by peer"))
+        .when(missedNotificationSender).send(eq(id), eq("last"), any());
+    sseEmitterManager.connect(id, "last");
+    assertThat((Map<?, ?>) ReflectionTestUtils.getField(sseEmitterManager, "emitters")).isEmpty();
+  }
+
+  @Test
+  void oldFailureCannotRemoveReplacementConnection() {
+    UUID id = UUID.randomUUID();
+    SseEmitter old = sseEmitterManager.connect(id, null);
+    SseEmitter replacement = sseEmitterManager.connect(id, null);
+    ReflectionTestUtils.invokeMethod(sseEmitterManager, "handleFailure", id, old,
+        "onError", new IOException("Broken pipe"));
+    Map<?, ?> map = (Map<?, ?>) ReflectionTestUtils.getField(sseEmitterManager, "emitters");
+    assertThat(map.get(id)).isSameAs(replacement);
+  }
+
+  @Test
+  void disconnectIsNotAnErrorAndOtherFailuresAreLoggedOnce() {
+    Logger logger = (Logger) LoggerFactory.getLogger(SseEmitterManager.class);
+    ListAppender<ILoggingEvent> events = new ListAppender<>();
+    events.start();
+    logger.addAppender(events);
+    try {
+      UUID id = UUID.randomUUID();
+      SseEmitter first = sseEmitterManager.connect(id, null);
+      ReflectionTestUtils.invokeMethod(sseEmitterManager, "handleFailure", id, first,
+          "하트비트", new IOException("Broken pipe"));
+      ReflectionTestUtils.invokeMethod(sseEmitterManager, "handleFailure", id, first,
+          "onError", new IOException("second notification"));
+      assertThat(events.list).noneMatch(event -> event.getLevel() == Level.ERROR);
+
+      SseEmitter next = sseEmitterManager.connect(id, null);
+      for (String path : new String[]{"onError", "하트비트"}) {
+        ReflectionTestUtils.invokeMethod(sseEmitterManager, "handleFailure", id, next,
+            path, new IOException("unclassified failure"));
+      }
+      assertThat(events.list).filteredOn(event -> event.getLevel() == Level.ERROR).hasSize(1);
+    } finally {
+      logger.detachAppender(events);
+      events.stop();
+    }
   }
 }

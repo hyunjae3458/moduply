@@ -65,6 +65,8 @@ public class ContentService {
   private final ContentDetailCacheService contentDetailCacheService;
   private final ReviewQDSLRepository reviewQDSLRepository;
   private final WatchingSessionRepository watchingSessionRepository;
+  @org.springframework.beans.factory.annotation.Value("${moduply.search.disabled:false}")
+  private boolean searchDisabled;
   private final ContentSearchIndexService contentSearchIndexService;
   private final ContentSearchService contentSearchService;
 
@@ -192,6 +194,9 @@ public class ContentService {
     );
 
     if (StringUtils.hasText(request.keywordLike())) {
+      if (searchDisabled) {
+        return findAllByDatabase(request, normalizedTagsIn, request.keywordLike());
+      }
       try {
         return findAllBySearchIndex(request, normalizedTagsIn);
       } catch (Exception e) {

@@ -83,7 +83,7 @@ ARG SERVER_PORT=8080
 ENV SERVER_PORT=${SERVER_PORT}
 
 # 애플리케이션 실행용 non-root 사용자 생성
-RUN adduser -D appuser && chown -R appuser:appuser /app
+RUN adduser -D appuser && mkdir -p /app/uploads && chown -R appuser:appuser /app
 USER appuser
 
 # 빌드 스테이지에서 생성한 JAR 파일만 복사

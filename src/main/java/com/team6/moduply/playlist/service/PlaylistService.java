@@ -23,7 +23,6 @@ import com.team6.moduply.playlist.repository.PlaylistContentRepository;
 import com.team6.moduply.playlist.repository.PlaylistRepository;
 import com.team6.moduply.playlist.repository.PlaylistSubscriptionRepository;
 import com.team6.moduply.playlist.repository.qdsl.PlaylistQDSLRepository;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -76,7 +75,7 @@ public class PlaylistService {
         "새 플레이리스트를 생성했습니다."
     ));
 
-    return playlistMapper.toDto(saved, null, 0L, false, List.of());
+    return playlistMapper.toDto(saved, null, false, List.of());
   }
 
   @CacheEvict(value = CacheConfig.PLAYLIST_DETAIL, allEntries = true)
@@ -93,7 +92,7 @@ public class PlaylistService {
 
     playlist.update(request.title(), request.description());
 
-    return playlistMapper.toDto(playlist, null, 0L, false, List.of());
+    return playlistMapper.toDto(playlist, null, false, List.of());
   }
 
   @CacheEvict(value = CacheConfig.PLAYLIST_DETAIL, allEntries = true)
@@ -126,7 +125,6 @@ public class PlaylistService {
             user.getProfileImageUrl()))
         .orElse(null);
 
-    long subscriberCount = playlistSubscriptionRepository.countByPlaylist(playlist);
     boolean subscribedByMe = currentUserId != null &&
         playlistSubscriptionRepository.existsByPlaylistAndSubscriberId(playlist, currentUserId);
 
@@ -154,7 +152,7 @@ public class PlaylistService {
         .filter(Objects::nonNull)
         .toList();
 
-    return playlistMapper.toDto(playlist, ownerDto, subscriberCount, subscribedByMe, contents);
+    return playlistMapper.toDto(playlist, ownerDto, subscribedByMe, contents);
   }
 
   @Transactional(readOnly = true)
@@ -192,13 +190,7 @@ public class PlaylistService {
     Map<UUID, User> ownerMap = userRepository.findAllByIdWithProfileImg(ownerIds)
         .stream().collect(Collectors.toMap(User::getId, u -> u));
 
-    // 3-2. 구독자 수 일괄 조회
-    Map<UUID, Long> subscriberCountMap = new HashMap<>();
-    playlistSubscriptionRepository.countByPlaylistIds(
-        playlists.stream().map(Playlist::getId).toList()
-    ).forEach(row -> subscriberCountMap.put((UUID) row[0], (Long) row[1]));
-
-    // 3-3. 콘텐츠 일괄 조회 후 플레이리스트 ID 기준으로 그룹핑
+    // 3-2. 콘텐츠 일괄 조회 후 플레이리스트 ID 기준으로 그룹핑
     List<PlaylistContent> allContents = playlistContentRepository.findAllByPlaylistIn(playlists);
     List<UUID> contentIds = allContents.stream().map(PlaylistContent::getContentId).distinct().toList();
     Map<UUID, Content> contentMap = contentRepository.findAllById(contentIds)
@@ -206,7 +198,7 @@ public class PlaylistService {
     Map<UUID, List<PlaylistContent>> contentsByPlaylist = allContents.stream()
         .collect(Collectors.groupingBy(pc -> pc.getPlaylist().getId()));
 
-    // 3-4. 현재 사용자의 구독 플레이리스트 ID 일괄 조회
+    // 3-3. 현재 사용자의 구독 플레이리스트 ID 일괄 조회
     Set<UUID> subscribedPlaylistIds = new HashSet<>();
     if (currentUserId != null) {
       List<UUID> playlistIds = playlists.stream().map(Playlist::getId).toList();
@@ -225,8 +217,6 @@ public class PlaylistService {
               owner.getProfileImageUrl())
               : null;
 
-          long subscriberCount = subscriberCountMap.getOrDefault(playlist.getId(), 0L);
-
           List<PlaylistDto.ContentSummaryDto> contents = contentsByPlaylist
               .getOrDefault(playlist.getId(), List.of())
               .stream()
@@ -244,7 +234,7 @@ public class PlaylistService {
               .toList();
 
           boolean subscribedByMe = subscribedPlaylistIds.contains(playlist.getId());
-          return playlistMapper.toDto(playlist, ownerDto, subscriberCount, subscribedByMe, contents);
+          return playlistMapper.toDto(playlist, ownerDto, subscribedByMe, contents);
         })
         .toList();
 

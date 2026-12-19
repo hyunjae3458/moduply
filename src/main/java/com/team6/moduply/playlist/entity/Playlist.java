@@ -1,6 +1,5 @@
 package com.team6.moduply.playlist.entity;
 
-import com.team6.moduply.common.baseentity.BaseEntity;
 import com.team6.moduply.common.baseentity.BaseUpdatableEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -10,6 +9,7 @@ import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.ColumnDefault;
 
 @Entity
 @Table(name = "playlists")
@@ -25,6 +25,11 @@ public class Playlist extends BaseUpdatableEntity {
 
   @Column(columnDefinition = "TEXT")
   private String description;
+
+  // Maintained by the subscription trigger, including user deletion cascades.
+  @Column(name = "subscriber_count", nullable = false, insertable = false, updatable = false)
+  @ColumnDefault("0")
+  private long subscriberCount;
 
   @Builder
   public Playlist(UUID ownerId, String title, String description) {

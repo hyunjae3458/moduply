@@ -18,7 +18,7 @@ public class SseMissedNotificationSender {
 
   private final NotificationService notificationService;
 
-  public void send(UUID userId, String lastEventId, SseEmitter emitter) {
+  public void send(UUID userId, String lastEventId, SseEmitter emitter) throws IOException {
     if (lastEventId == null) return;
 
     int lastColonIndex = lastEventId.lastIndexOf(":");
@@ -38,17 +38,11 @@ public class SseMissedNotificationSender {
     }
 
     for (NotificationDto dto : notificationService.findMissedNotifications(userId, lastCreatedAt, lastId)) {
-      try {
-        emitter.send(SseEmitter.event()
-                .id(dto.createdAt() + ":" + dto.id())
-                .name("notifications")
-                .data(dto));
-        log.debug("[SSE] 유실 알림 재전송 - userId={}, notificationId={}", userId, dto.id());
-      } catch (IOException | IllegalStateException e) {
-        log.error("[SSE] 유실 알림 재전송 실패 - userId={}", userId, e);
-        emitter.completeWithError(e);
-        break;
-      }
+      emitter.send(SseEmitter.event()
+          .id(dto.createdAt() + ":" + dto.id())
+          .name("notifications")
+          .data(dto));
+      log.debug("[SSE] 유실 알림 재전송 - userId={}, notificationId={}", userId, dto.id());
     }
   }
 }

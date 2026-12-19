@@ -11,6 +11,7 @@ import com.team6.moduply.playlist.repository.PlaylistRepository;
 import com.team6.moduply.playlist.repository.PlaylistSubscriptionRepository;
 import com.team6.moduply.playlist.repository.qdsl.PlaylistQDSLRepository;
 import com.team6.moduply.playlist.repository.qdsl.PlaylistQDSLRepositoryImpl;
+import jakarta.persistence.EntityManager;
 import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -19,11 +20,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.UUID;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.jdbc.Sql;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@Sql("/db/playlist-subscriber-count.sql")
 @Import({JpaAuditingConfig.class, PlaylistQDSLRepositoryImpl.class})
 class PlaylistRepositoryTest extends RepositoryTestSupport {
+
+  @Autowired
+  private EntityManager entityManager;
 
   @Autowired
   private PlaylistRepository playlistRepository;
@@ -33,6 +39,25 @@ class PlaylistRepositoryTest extends RepositoryTestSupport {
 
   @Autowired
   private PlaylistSubscriptionRepository playlistSubscriptionRepository;
+
+  @Test
+  @DisplayName("구독 수를 증감하고 제목을 수정해도 저장한 구독 수를 덮어쓰지 않는다")
+  void subscriptionCountTracksChanges() {
+    Playlist playlist = playlistRepository.save(Playlist.builder()
+        .ownerId(UUID.randomUUID()).title("목록").build());
+    var subscription = playlistSubscriptionRepository.saveAndFlush(PlaylistSubscription.builder()
+        .playlist(playlist).subscriberId(UUID.randomUUID()).build());
+
+    playlist.update("변경", "설명");
+    entityManager.flush();
+    entityManager.refresh(playlist);
+    assertThat(playlist.getSubscriberCount()).isEqualTo(1);
+
+    playlistSubscriptionRepository.delete(subscription);
+    entityManager.flush();
+    entityManager.refresh(playlist);
+    assertThat(playlist.getSubscriberCount()).isZero();
+  }
 
   @Test
   @DisplayName("플레이리스트 저장 성공")
@@ -174,6 +199,8 @@ class PlaylistRepositoryTest extends RepositoryTestSupport {
     // playlist1에 구독자 추가
     playlistSubscriptionRepository.save(PlaylistSubscription.builder()
         .playlist(playlist1).subscriberId(subscriber).build());
+    entityManager.flush();
+    entityManager.clear();
 
     PlaylistSearchRequest request = new PlaylistSearchRequest(
         null, null, null, null, null, 10,
@@ -200,6 +227,8 @@ class PlaylistRepositoryTest extends RepositoryTestSupport {
 
     playlistSubscriptionRepository.save(PlaylistSubscription.builder()
         .playlist(playlist1).subscriberId(subscriber).build());
+    entityManager.flush();
+    entityManager.clear();
 
     PlaylistSearchRequest request = new PlaylistSearchRequest(
         null, null, null, null, null, 10,

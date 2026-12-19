@@ -16,6 +16,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.*;
@@ -31,7 +32,7 @@ class SseMissedNotificationSenderTest {
 
   @Test
   @DisplayName("lastEventId가 null이면 재전송하지 않는다.")
-  void send_skip_when_last_event_id_is_null() {
+  void send_skip_when_last_event_id_is_null() throws IOException {
     UUID userId = UUID.randomUUID();
     SseEmitter emitter = mock(SseEmitter.class);
 
@@ -42,7 +43,7 @@ class SseMissedNotificationSenderTest {
 
   @Test
   @DisplayName("잘못된 형식의 lastEventId이면 재전송하지 않는다.")
-  void send_skip_when_last_event_id_is_invalid() {
+  void send_skip_when_last_event_id_is_invalid() throws IOException {
     UUID userId = UUID.randomUUID();
     SseEmitter emitter = mock(SseEmitter.class);
 
@@ -89,9 +90,10 @@ class SseMissedNotificationSenderTest {
     SseEmitter emitter = mock(SseEmitter.class);
     doThrow(new IOException("전송 실패")).when(emitter).send(any(SseEmitter.SseEventBuilder.class));
 
-    missedNotificationSender.send(userId, lastEventId, emitter);
+    assertThrows(IOException.class,
+        () -> missedNotificationSender.send(userId, lastEventId, emitter));
 
     verify(emitter, times(1)).send(any(SseEmitter.SseEventBuilder.class));
-    verify(emitter).completeWithError(any());
+    verify(emitter, never()).completeWithError(any());
   }
 }

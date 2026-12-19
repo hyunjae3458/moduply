@@ -89,6 +89,7 @@ CREATE TABLE social_accounts (
 CREATE TABLE playlists (
     id              UUID             PRIMARY KEY,
     owner_id        UUID             NOT NULL,
+    subscriber_count BIGINT NOT NULL DEFAULT 0 CONSTRAINT chk_playlist_subscriber_count CHECK (subscriber_count >= 0),
     title           VARCHAR(100)     NOT NULL,
     description     TEXT,
     created_at      TIMESTAMPTZ      NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -120,6 +121,28 @@ CREATE TABLE playlist_subscriptions (
     -- 동일 플레이리스트 중복 구독 방지
     CONSTRAINT uq_playlist_subscriptions             UNIQUE (playlist_id, subscriber_id)
 );
+
+CREATE INDEX idx_playlists_subscriber_count_id ON public.playlists (subscriber_count DESC, id ASC);
+
+CREATE FUNCTION public.sync_playlist_subscriber_count() RETURNS trigger
+LANGUAGE plpgsql AS '
+BEGIN
+    IF TG_OP = ''UPDATE'' AND OLD.playlist_id = NEW.playlist_id THEN
+        RETURN NULL;
+    END IF;
+    IF TG_OP <> ''INSERT'' THEN
+        UPDATE public.playlists SET subscriber_count = subscriber_count - 1 WHERE id = OLD.playlist_id;
+    END IF;
+    IF TG_OP <> ''DELETE'' THEN
+        UPDATE public.playlists SET subscriber_count = subscriber_count + 1 WHERE id = NEW.playlist_id;
+    END IF;
+    RETURN NULL;
+END;
+';
+
+CREATE TRIGGER maintain_playlist_subscriber_count
+AFTER INSERT OR DELETE OR UPDATE OF playlist_id ON public.playlist_subscriptions
+FOR EACH ROW EXECUTE FUNCTION public.sync_playlist_subscriber_count();
 
 -- 리뷰 테이블
 CREATE TABLE reviews (

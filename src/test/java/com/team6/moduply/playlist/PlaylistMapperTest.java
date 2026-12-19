@@ -46,7 +46,6 @@ class PlaylistMapperTest {
     PlaylistDto dto = playlistMapper.toDto(
         playlist,
         null,
-        0L,
         false,
         List.of(content)
     );

@@ -1,6 +1,7 @@
 package com.team6.moduply.common.error;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -16,7 +17,9 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.async.AsyncRequestNotUsableException;
+import org.springframework.web.context.request.async.AsyncRequestTimeoutException;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.List;
 import java.util.Map;
@@ -57,7 +60,11 @@ public class GlobalExceptionHandler {
             )
         ));
     Map<String, Object> details = new java.util.HashMap<>(fieldErrors);
-    log.warn("[MethodArgumentNotValidException] {}", ex.getMessage());
+    // 예외 원문에는 비밀번호 등 거절된 값이 포함될 수 있다.
+    log.warn("[MethodArgumentNotValidException] violations={}",
+        ex.getBindingResult().getFieldErrors().stream()
+            .map(error -> error.getField() + "." + error.getCode())
+            .toList());
     return ResponseEntity.status(HttpStatus.BAD_REQUEST)
         .body(ErrorResponse.from(HttpStatus.BAD_REQUEST, details, ex));
   }
@@ -138,6 +145,25 @@ public class GlobalExceptionHandler {
     log.debug("[AsyncRequestNotUsableException] client aborted request. uri={}",
         request.getRequestURI());
     return ResponseEntity.noContent().build();
+  }
+
+  @ExceptionHandler(AsyncRequestTimeoutException.class)
+  public ResponseEntity<ErrorResponse> handleAsyncTimeout(
+      AsyncRequestTimeoutException ex, HttpServletRequest request, HttpServletResponse response
+  ) {
+    // 이미 시작된 SSE에는 JSON 오류 응답을 추가로 쓸 수 없다.
+    if (response.isCommitted() && "/api/sse".equals(request.getServletPath())
+        && response.getContentType() != null
+        && response.getContentType().startsWith("text/event-stream")) {
+      log.debug("[AsyncRequestTimeoutException] SSE stream timed out after commit");
+      return null;
+    }
+    return handleException(ex, request);
+  }
+
+  @ExceptionHandler(NoResourceFoundException.class)
+  public ResponseEntity<Void> handleMissingResource(NoResourceFoundException ex) {
+    return ResponseEntity.notFound().build();
   }
 
   // 위에서 처리되지 않은 모든 예외 처리 (예상치 못한 서버 오류)

@@ -10,6 +10,8 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.interceptor.DefaultTransactionAttribute;
 
 @Configuration
 @RequiredArgsConstructor
@@ -35,10 +37,17 @@ public class ContentImportBatchConfig {
         .build();
   }
 
+  // Keep HTTP requests outside a database transaction. Each metadata page and image
+  // now commits through its existing TransactionTemplate or transactional service.
+  private DefaultTransactionAttribute importBoundary() {
+    return new DefaultTransactionAttribute(TransactionDefinition.PROPAGATION_NOT_SUPPORTED);
+  }
+
   @Bean
   public Step tmdbContentImportStep() {
     return new StepBuilder("tmdbContentImportStep", jobRepository)
         .tasklet(tmdbContentImportTasklet, transactionManager)
+        .transactionAttribute(importBoundary())
         .build();
   }
 
@@ -46,6 +55,7 @@ public class ContentImportBatchConfig {
   public Step sportsDbContentImportStep() {
     return new StepBuilder("sportsDbContentImportStep", jobRepository)
         .tasklet(sportsDbContentImportTasklet, transactionManager)
+        .transactionAttribute(importBoundary())
         .build();
   }
 }

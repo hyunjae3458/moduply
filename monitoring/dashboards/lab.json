@@ -1,0 +1,2684 @@
+{
+  "uid": "moduply-lab",
+  "title": "Moduply • Lab",
+  "timezone": "Asia/Seoul",
+  "schemaVersion": 39,
+  "refresh": "30s",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "type": "row",
+      "title": "01   트래픽과 응답시간  ·  ${window}",
+      "id": 100,
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 11,
+      "title": "전체 API 요청과 상태별 건수",
+      "type": "timeseries",
+      "description": "모든 /api/ 요청에 SSE 종료를 포함하고 UNKNOWN은 제외합니다. 이동창 증가량은 추정치입니다.",
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "noValue": "데이터 없음",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "sum(increase(http_server_requests_seconds_count{job=\"moduply\",uri=~\"/api/.*\"}[${window}]))",
+          "legendFormat": "전체",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "sum by (status)(increase(http_server_requests_seconds_count{job=\"moduply\",uri=~\"/api/.*\"}[${window}]))",
+          "legendFormat": "HTTP {{status}}",
+          "refId": "B",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "전체 및 경로별 초당 요청",
+      "type": "timeseries",
+      "description": "",
+      "gridPos": {
+        "x": 12,
+        "y": 1,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0,
+          "noValue": "데이터 없음",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "sum(rate(http_server_requests_seconds_count{job=\"moduply\",uri=~\"/api/.*\"}[${window}]))",
+          "legendFormat": "전체",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "sum by (method,uri)(rate(http_server_requests_seconds_count{job=\"moduply\",uri=~\"/api/.*\"}[${window}]))",
+          "legendFormat": "{{method}} {{uri}}",
+          "refId": "B",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "title": "일반 API   ·   성공 2xx 응답시간",
+      "type": "timeseries",
+      "description": "일반 API는 SSE를 제외합니다. 평균은 시간 합계 ÷ 요청 수, 분위수는 합산한 버킷 기준입니다. 최대는 Micrometer가 노출한 이동 최대치의 수집값으로 경계 밖 요청이 포함될 수 있습니다.",
+      "gridPos": {
+        "x": 0,
+        "y": 10,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0,
+          "noValue": "데이터 없음",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "1000 * sum(rate(http_server_requests_seconds_sum{job=\"moduply\",uri=~\"/api/.*\",uri!=\"/api/sse\",status=~\"2..\"}[${window}])) / (sum(rate(http_server_requests_seconds_count{job=\"moduply\",uri=~\"/api/.*\",uri!=\"/api/sse\",status=~\"2..\"}[${window}])) > 0)",
+          "legendFormat": "평균",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "1000 * histogram_quantile(0.5, sum by (le)(rate(http_server_requests_seconds_bucket{job=\"moduply\",uri=~\"/api/.*\",uri!=\"/api/sse\",status=~\"2..\"}[${window}])))",
+          "legendFormat": "p50",
+          "refId": "B",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "1000 * histogram_quantile(0.95, sum by (le)(rate(http_server_requests_seconds_bucket{job=\"moduply\",uri=~\"/api/.*\",uri!=\"/api/sse\",status=~\"2..\"}[${window}])))",
+          "legendFormat": "p95",
+          "refId": "C",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "1000 * histogram_quantile(0.99, sum by (le)(rate(http_server_requests_seconds_bucket{job=\"moduply\",uri=~\"/api/.*\",uri!=\"/api/sse\",status=~\"2..\"}[${window}])))",
+          "legendFormat": "p99",
+          "refId": "D",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "1000 * max(max_over_time(http_server_requests_seconds_max{job=\"moduply\",uri=~\"/api/.*\",uri!=\"/api/sse\",status=~\"2..\"}[${window}])) and (sum(rate(http_server_requests_seconds_count{job=\"moduply\",uri=~\"/api/.*\",uri!=\"/api/sse\",status=~\"2..\"}[${window}])) > 0)",
+          "legendFormat": "최대",
+          "refId": "E",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "title": "목록 조회 비교   ·   GET 2xx p95",
+      "type": "timeseries",
+      "description": "일반 API는 SSE를 제외합니다. 평균은 시간 합계 ÷ 요청 수, 분위수는 합산한 버킷 기준입니다. 최대는 Micrometer가 노출한 이동 최대치의 수집값으로 경계 밖 요청이 포함될 수 있습니다.",
+      "gridPos": {
+        "x": 12,
+        "y": 10,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0,
+          "noValue": "데이터 없음",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "1000 * histogram_quantile(0.95, sum by (le,uri)(rate(http_server_requests_seconds_bucket{job=\"moduply\",uri=~\"/api/.*\",uri!=\"/api/sse\",status=~\"2..\",method=\"GET\",uri=~\"/api/contents|/api/playlists|/api/conversations\"}[${window}])))",
+          "legendFormat": "{{uri}}",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "서버 오류율   ·   5xx",
+      "type": "timeseries",
+      "description": "전체는 /api/ 전체, 경로별은 해당 경로와 메서드 기준입니다. 요청이 없으면 빈 구간으로 표시합니다.",
+      "gridPos": {
+        "x": 0,
+        "y": 19,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "noValue": "데이터 없음",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto"
+          },
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "(sum(rate(http_server_requests_seconds_count{job=\"moduply\",uri=~\"/api/.*\",status=~\"5..\"}[${window}])) or vector(0)) / (sum(rate(http_server_requests_seconds_count{job=\"moduply\",uri=~\"/api/.*\"}[${window}])) > 0)",
+          "legendFormat": "전체",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "(sum by (method,uri)(rate(http_server_requests_seconds_count{job=\"moduply\",uri=~\"/api/.*\",status=~\"5..\"}[${window}])) or 0 * sum by (method,uri)(rate(http_server_requests_seconds_count{job=\"moduply\",uri=~\"/api/.*\"}[${window}]))) / (sum by (method,uri)(rate(http_server_requests_seconds_count{job=\"moduply\",uri=~\"/api/.*\"}[${window}])) > 0)",
+          "legendFormat": "{{method}} {{uri}}",
+          "refId": "B",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "title": "클라이언트 응답 비율   ·   전체 API 대비",
+      "type": "timeseries",
+      "description": "정상적인 조회 결과를 포함합니다. 분모가 0이면 비율을 표시하지 않습니다.",
+      "gridPos": {
+        "x": 12,
+        "y": 19,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "noValue": "데이터 없음",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto"
+          },
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "(sum(rate(http_server_requests_seconds_count{job=\"moduply\",uri=~\"/api/.*\",status=~\"400\"}[${window}])) or vector(0)) / (sum(rate(http_server_requests_seconds_count{job=\"moduply\",uri=~\"/api/.*\"}[${window}])) > 0)",
+          "legendFormat": "400",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "(sum(rate(http_server_requests_seconds_count{job=\"moduply\",uri=~\"/api/.*\",status=~\"401\"}[${window}])) or vector(0)) / (sum(rate(http_server_requests_seconds_count{job=\"moduply\",uri=~\"/api/.*\"}[${window}])) > 0)",
+          "legendFormat": "401",
+          "refId": "B",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "(sum(rate(http_server_requests_seconds_count{job=\"moduply\",uri=~\"/api/.*\",status=~\"403\"}[${window}])) or vector(0)) / (sum(rate(http_server_requests_seconds_count{job=\"moduply\",uri=~\"/api/.*\"}[${window}])) > 0)",
+          "legendFormat": "403",
+          "refId": "C",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "(sum(rate(http_server_requests_seconds_count{job=\"moduply\",uri=~\"/api/.*\",status=~\"404\"}[${window}])) or vector(0)) / (sum(rate(http_server_requests_seconds_count{job=\"moduply\",uri=~\"/api/.*\"}[${window}])) > 0)",
+          "legendFormat": "404",
+          "refId": "D",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "02   경로별 상세  ·  일반 API 응답시간과 표본",
+      "id": 101,
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 2,
+      "title": "API 요청 수   ·   메서드와 경로별",
+      "type": "timeseries",
+      "description": "SSE 포함. 각 점은 선택한 이동창의 추정 건수입니다.",
+      "gridPos": {
+        "x": 0,
+        "y": 29,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "noValue": "데이터 없음",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "sum by (method,uri)(increase(http_server_requests_seconds_count{job=\"moduply\",uri=~\"/api/.*\"}[${window}]))",
+          "legendFormat": "{{method}} {{uri}}",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "title": "API 처리량   ·   상태별 RPS",
+      "type": "timeseries",
+      "description": "",
+      "gridPos": {
+        "x": 12,
+        "y": 29,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0,
+          "noValue": "데이터 없음",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "sum by (method,uri,status)(rate(http_server_requests_seconds_count{job=\"moduply\",uri=~\"/api/.*\"}[${window}]))",
+          "legendFormat": "{{method}} {{uri}} · {{status}}",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "title": "일반 API   ·   2xx 표본 수",
+      "type": "timeseries",
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 38,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "noValue": "데이터 없음",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "sum(increase(http_server_requests_seconds_count{job=\"moduply\",uri=~\"/api/.*\",uri!=\"/api/sse\",status=~\"2..\"}[${window}]))",
+          "legendFormat": "전체",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "sum by (method,uri)(increase(http_server_requests_seconds_count{job=\"moduply\",uri=~\"/api/.*\",uri!=\"/api/sse\",status=~\"2..\"}[${window}]))",
+          "legendFormat": "{{method}} {{uri}}",
+          "refId": "B",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "title": "일반 API   ·   2xx 평균과 최대",
+      "type": "timeseries",
+      "description": "일반 API는 SSE를 제외합니다. 평균은 시간 합계 ÷ 요청 수, 분위수는 합산한 버킷 기준입니다. 최대는 Micrometer가 노출한 이동 최대치의 수집값으로 경계 밖 요청이 포함될 수 있습니다.",
+      "gridPos": {
+        "x": 12,
+        "y": 38,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0,
+          "noValue": "데이터 없음",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "1000 * sum by (method,uri)(rate(http_server_requests_seconds_sum{job=\"moduply\",uri=~\"/api/.*\",uri!=\"/api/sse\",status=~\"2..\"}[${window}])) / (sum by (method,uri)(rate(http_server_requests_seconds_count{job=\"moduply\",uri=~\"/api/.*\",uri!=\"/api/sse\",status=~\"2..\"}[${window}])) > 0)",
+          "legendFormat": "{{method}} {{uri}} 평균",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "1000 * max by (method,uri)(max_over_time(http_server_requests_seconds_max{job=\"moduply\",uri=~\"/api/.*\",uri!=\"/api/sse\",status=~\"2..\"}[${window}])) and (sum by (method,uri)(rate(http_server_requests_seconds_count{job=\"moduply\",uri=~\"/api/.*\",uri!=\"/api/sse\",status=~\"2..\"}[${window}])) > 0)",
+          "legendFormat": "{{method}} {{uri}} 최대",
+          "refId": "B",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "일반 API   ·   2xx 경로별 p50 · p95 · p99",
+      "type": "timeseries",
+      "description": "일반 API는 SSE를 제외합니다. 평균은 시간 합계 ÷ 요청 수, 분위수는 합산한 버킷 기준입니다. 최대는 Micrometer가 노출한 이동 최대치의 수집값으로 경계 밖 요청이 포함될 수 있습니다.",
+      "gridPos": {
+        "x": 0,
+        "y": 47,
+        "w": 24,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0,
+          "noValue": "데이터 없음",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "1000 * histogram_quantile(0.5, sum by (le,method,uri)(rate(http_server_requests_seconds_bucket{job=\"moduply\",uri=~\"/api/.*\",uri!=\"/api/sse\",status=~\"2..\"}[${window}])))",
+          "legendFormat": "{{method}} {{uri}} p50",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "1000 * histogram_quantile(0.95, sum by (le,method,uri)(rate(http_server_requests_seconds_bucket{job=\"moduply\",uri=~\"/api/.*\",uri!=\"/api/sse\",status=~\"2..\"}[${window}])))",
+          "legendFormat": "{{method}} {{uri}} p95",
+          "refId": "B",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "1000 * histogram_quantile(0.99, sum by (le,method,uri)(rate(http_server_requests_seconds_bucket{job=\"moduply\",uri=~\"/api/.*\",uri!=\"/api/sse\",status=~\"2..\"}[${window}])))",
+          "legendFormat": "{{method}} {{uri}} p99",
+          "refId": "C",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "title": "일반 API   ·   4xx 및 5xx 표본 수",
+      "type": "timeseries",
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 56,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "noValue": "데이터 없음",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "sum(increase(http_server_requests_seconds_count{job=\"moduply\",uri=~\"/api/.*\",uri!=\"/api/sse\",status=~\"[45]..\"}[${window}]))",
+          "legendFormat": "전체",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "sum by (method,uri,status)(increase(http_server_requests_seconds_count{job=\"moduply\",uri=~\"/api/.*\",uri!=\"/api/sse\",status=~\"[45]..\"}[${window}]))",
+          "legendFormat": "{{method}} {{uri}} · {{status}}",
+          "refId": "B",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "title": "일반 API   ·   실패 응답시간",
+      "type": "timeseries",
+      "description": "일반 API는 SSE를 제외합니다. 평균은 시간 합계 ÷ 요청 수, 분위수는 합산한 버킷 기준입니다. 최대는 Micrometer가 노출한 이동 최대치의 수집값으로 경계 밖 요청이 포함될 수 있습니다. 4xx와 5xx만 집계합니다.",
+      "gridPos": {
+        "x": 12,
+        "y": 56,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0,
+          "noValue": "데이터 없음",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "1000 * sum(rate(http_server_requests_seconds_sum{job=\"moduply\",uri=~\"/api/.*\",uri!=\"/api/sse\",status=~\"[45]..\"}[${window}])) / (sum(rate(http_server_requests_seconds_count{job=\"moduply\",uri=~\"/api/.*\",uri!=\"/api/sse\",status=~\"[45]..\"}[${window}])) > 0)",
+          "legendFormat": "평균",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "1000 * histogram_quantile(0.5, sum by (le)(rate(http_server_requests_seconds_bucket{job=\"moduply\",uri=~\"/api/.*\",uri!=\"/api/sse\",status=~\"[45]..\"}[${window}])))",
+          "legendFormat": "p50",
+          "refId": "B",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "1000 * histogram_quantile(0.95, sum by (le)(rate(http_server_requests_seconds_bucket{job=\"moduply\",uri=~\"/api/.*\",uri!=\"/api/sse\",status=~\"[45]..\"}[${window}])))",
+          "legendFormat": "p95",
+          "refId": "C",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "1000 * histogram_quantile(0.99, sum by (le)(rate(http_server_requests_seconds_bucket{job=\"moduply\",uri=~\"/api/.*\",uri!=\"/api/sse\",status=~\"[45]..\"}[${window}])))",
+          "legendFormat": "p99",
+          "refId": "D",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "1000 * max(max_over_time(http_server_requests_seconds_max{job=\"moduply\",uri=~\"/api/.*\",uri!=\"/api/sse\",status=~\"[45]..\"}[${window}])) and (sum(rate(http_server_requests_seconds_count{job=\"moduply\",uri=~\"/api/.*\",uri!=\"/api/sse\",status=~\"[45]..\"}[${window}])) > 0)",
+          "legendFormat": "최대",
+          "refId": "E",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "title": "일반 API   ·   실패 응답시간 상세",
+      "type": "timeseries",
+      "description": "일반 API는 SSE를 제외합니다. 평균은 시간 합계 ÷ 요청 수, 분위수는 합산한 버킷 기준입니다. 최대는 Micrometer가 노출한 이동 최대치의 수집값으로 경계 밖 요청이 포함될 수 있습니다.",
+      "gridPos": {
+        "x": 0,
+        "y": 65,
+        "w": 24,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0,
+          "noValue": "데이터 없음",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "1000 * sum by (method,uri,status)(rate(http_server_requests_seconds_sum{job=\"moduply\",uri=~\"/api/.*\",uri!=\"/api/sse\",status=~\"[45]..\"}[${window}])) / (sum by (method,uri,status)(rate(http_server_requests_seconds_count{job=\"moduply\",uri=~\"/api/.*\",uri!=\"/api/sse\",status=~\"[45]..\"}[${window}])) > 0)",
+          "legendFormat": "{{method}} {{uri}} · {{status}} 평균",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "1000 * histogram_quantile(0.5, sum by (le,method,uri,status)(rate(http_server_requests_seconds_bucket{job=\"moduply\",uri=~\"/api/.*\",uri!=\"/api/sse\",status=~\"[45]..\"}[${window}])))",
+          "legendFormat": "{{method}} {{uri}} · {{status}} p50",
+          "refId": "B",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "1000 * histogram_quantile(0.95, sum by (le,method,uri,status)(rate(http_server_requests_seconds_bucket{job=\"moduply\",uri=~\"/api/.*\",uri!=\"/api/sse\",status=~\"[45]..\"}[${window}])))",
+          "legendFormat": "{{method}} {{uri}} · {{status}} p95",
+          "refId": "C",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "1000 * histogram_quantile(0.99, sum by (le,method,uri,status)(rate(http_server_requests_seconds_bucket{job=\"moduply\",uri=~\"/api/.*\",uri!=\"/api/sse\",status=~\"[45]..\"}[${window}])))",
+          "legendFormat": "{{method}} {{uri}} · {{status}} p99",
+          "refId": "D",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "1000 * max by (method,uri,status)(max_over_time(http_server_requests_seconds_max{job=\"moduply\",uri=~\"/api/.*\",uri!=\"/api/sse\",status=~\"[45]..\"}[${window}])) and (sum by (method,uri,status)(rate(http_server_requests_seconds_count{job=\"moduply\",uri=~\"/api/.*\",uri!=\"/api/sse\",status=~\"[45]..\"}[${window}])) > 0)",
+          "legendFormat": "{{method}} {{uri}} · {{status}} 최대",
+          "refId": "E",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "03   조회 결과와 인증  ·  SSE 별도 관측",
+      "id": 102,
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 74,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 22,
+      "title": "관계가 없을 때의 404   ·   GET",
+      "type": "timeseries",
+      "description": "팔로우 관계나 기존 대화방이 없을 때 발생할 수 있습니다. 전체 404에도 포함됩니다.",
+      "gridPos": {
+        "x": 0,
+        "y": 75,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "noValue": "데이터 없음",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "sum by (uri)(increase(http_server_requests_seconds_count{job=\"moduply\",method=\"GET\",uri=~\"/api/follows/followed-by-me|/api/conversations/with\",status=\"404\"}[${window}]))",
+          "legendFormat": "{{uri}}",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "title": "DM 읽음과 토큰 갱신   ·   POST",
+      "type": "timeseries",
+      "description": "",
+      "gridPos": {
+        "x": 12,
+        "y": 75,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "noValue": "데이터 없음",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "sum by (status)(increase(http_server_requests_seconds_count{job=\"moduply\",method=\"POST\",uri=\"/api/conversations/{conversationId}/direct-messages/{directMessageId}/read\",status=~\"401|403\"}[${window}]))",
+          "legendFormat": "DM 읽음 {{status}}",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "sum(increase(http_server_requests_seconds_count{job=\"moduply\",method=\"POST\",uri=\"/api/auth/refresh\",status=\"401\"}[${window}]))",
+          "legendFormat": "토큰 갱신 401",
+          "refId": "B",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "title": "UNKNOWN   ·   메서드와 상태별 건수",
+      "type": "timeseries",
+      "description": "경로를 확인할 수 없는 요청입니다. 일부 로그인 실패가 포함될 수 있으며 API 분모에서 제외합니다.",
+      "gridPos": {
+        "x": 0,
+        "y": 84,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "noValue": "데이터 없음",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "sum by (method,status)(increase(http_server_requests_seconds_count{job=\"moduply\",uri=\"UNKNOWN\"}[${window}]))",
+          "legendFormat": "{{method}} {{status}}",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "title": "일반 API   ·   오류 응답 건수",
+      "type": "timeseries",
+      "description": "",
+      "gridPos": {
+        "x": 12,
+        "y": 84,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "noValue": "데이터 없음",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "sum by (method,uri,status)(increase(http_server_requests_seconds_count{job=\"moduply\",uri=~\"/api/.*\",uri!=\"/api/sse\",status=~\"[45]..\"}[${window}]))",
+          "legendFormat": "{{method}} {{uri}} · {{status}}",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "title": "SSE   ·   HTTP 종료와 인증 실패",
+      "type": "timeseries",
+      "description": "HTTP 처리 종료 기준입니다. 활성 연결 수는 미수집입니다.",
+      "gridPos": {
+        "x": 0,
+        "y": 93,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "noValue": "데이터 없음",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "sum(increase(http_server_requests_seconds_count{job=\"moduply\",uri=\"/api/sse\"}[${window}]))",
+          "legendFormat": "전체 종료",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "sum(increase(http_server_requests_seconds_count{job=\"moduply\",uri=\"/api/sse\",status=\"200\"}[${window}]))",
+          "legendFormat": "성공 종료",
+          "refId": "B",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "sum(increase(http_server_requests_seconds_count{job=\"moduply\",uri=\"/api/sse\",status=\"401\"}[${window}]))",
+          "legendFormat": "인증 실패 401",
+          "refId": "C",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "title": "SSE   ·   성공 연결 평균 지속시간 (초)",
+      "type": "timeseries",
+      "description": "200 응답 종료 기준입니다. 버킷의 유한 상한이 30초이므로 분위수를 계산하지 않습니다.",
+      "gridPos": {
+        "x": 12,
+        "y": 93,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "noValue": "데이터 없음",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "sum(rate(http_server_requests_seconds_sum{job=\"moduply\",uri=\"/api/sse\",status=\"200\"}[${window}])) / (sum(rate(http_server_requests_seconds_count{job=\"moduply\",uri=\"/api/sse\",status=\"200\"}[${window}])) > 0)",
+          "legendFormat": "평균",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "04   데이터베이스 연결  ·  HikariCP",
+      "id": 103,
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 102,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 6,
+      "title": "커넥션 풀   ·   15초 간격 표본",
+      "type": "timeseries",
+      "description": "수집 사이에 발생한 짧은 대기는 보이지 않을 수 있습니다.",
+      "gridPos": {
+        "x": 0,
+        "y": 103,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "noValue": "데이터 없음",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "hikaricp_connections_active{job=\"moduply\"}",
+          "legendFormat": "active",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "hikaricp_connections_idle{job=\"moduply\"}",
+          "legendFormat": "idle",
+          "refId": "B",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "hikaricp_connections_pending{job=\"moduply\"}",
+          "legendFormat": "pending",
+          "refId": "C",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "hikaricp_connections_max{job=\"moduply\"}",
+          "legendFormat": "max",
+          "refId": "D",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "title": "커넥션 획득과 타임아웃   ·   증가량",
+      "type": "timeseries",
+      "description": "",
+      "gridPos": {
+        "x": 12,
+        "y": 103,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "noValue": "데이터 없음",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "sum(increase(hikaricp_connections_acquire_seconds_count{job=\"moduply\"}[${window}]))",
+          "legendFormat": "획득",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "sum(increase(hikaricp_connections_timeout_total{job=\"moduply\"}[${window}]))",
+          "legendFormat": "타임아웃",
+          "refId": "B",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "HikariCP   ·   획득 대기 시간",
+      "type": "timeseries",
+      "description": "배치를 비롯한 모든 커넥션 사용을 포함합니다.",
+      "gridPos": {
+        "x": 0,
+        "y": 112,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0,
+          "noValue": "데이터 없음",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "1000 * sum(rate(hikaricp_connections_acquire_seconds_sum{job=\"moduply\"}[${window}])) / (sum(rate(hikaricp_connections_acquire_seconds_count{job=\"moduply\"}[${window}])) > 0)",
+          "legendFormat": "평균",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "1000 * histogram_quantile(0.5, sum by (le)(rate(hikaricp_connections_acquire_seconds_bucket{job=\"moduply\"}[${window}])))",
+          "legendFormat": "p50",
+          "refId": "B",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "1000 * histogram_quantile(0.95, sum by (le)(rate(hikaricp_connections_acquire_seconds_bucket{job=\"moduply\"}[${window}])))",
+          "legendFormat": "p95",
+          "refId": "C",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "1000 * histogram_quantile(0.99, sum by (le)(rate(hikaricp_connections_acquire_seconds_bucket{job=\"moduply\"}[${window}])))",
+          "legendFormat": "p99",
+          "refId": "D",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "1000 * max(max_over_time(hikaricp_connections_acquire_seconds_max{job=\"moduply\"}[${window}])) and (sum(rate(hikaricp_connections_acquire_seconds_count{job=\"moduply\"}[${window}])) > 0)",
+          "legendFormat": "최대",
+          "refId": "E",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "HikariCP   ·   점유 시간",
+      "type": "timeseries",
+      "description": "배치를 비롯한 모든 커넥션 사용을 포함합니다.",
+      "gridPos": {
+        "x": 12,
+        "y": 112,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0,
+          "noValue": "데이터 없음",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "1000 * sum(rate(hikaricp_connections_usage_seconds_sum{job=\"moduply\"}[${window}])) / (sum(rate(hikaricp_connections_usage_seconds_count{job=\"moduply\"}[${window}])) > 0)",
+          "legendFormat": "평균",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "1000 * histogram_quantile(0.5, sum by (le)(rate(hikaricp_connections_usage_seconds_bucket{job=\"moduply\"}[${window}])))",
+          "legendFormat": "p50",
+          "refId": "B",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "1000 * histogram_quantile(0.95, sum by (le)(rate(hikaricp_connections_usage_seconds_bucket{job=\"moduply\"}[${window}])))",
+          "legendFormat": "p95",
+          "refId": "C",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "1000 * histogram_quantile(0.99, sum by (le)(rate(hikaricp_connections_usage_seconds_bucket{job=\"moduply\"}[${window}])))",
+          "legendFormat": "p99",
+          "refId": "D",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "1000 * max(max_over_time(hikaricp_connections_usage_seconds_max{job=\"moduply\"}[${window}])) and (sum(rate(hikaricp_connections_usage_seconds_count{job=\"moduply\"}[${window}])) > 0)",
+          "legendFormat": "최대",
+          "refId": "E",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "05   JVM과 호스트  ·  메모리 및 CPU",
+      "id": 104,
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 121,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 5,
+      "title": "JVM 힙",
+      "type": "timeseries",
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 122,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "noValue": "데이터 없음",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "sum(jvm_memory_used_bytes{job=\"moduply\",area=\"heap\"} > 0)",
+          "legendFormat": "used",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "sum(jvm_memory_committed_bytes{job=\"moduply\",area=\"heap\"} > 0)",
+          "legendFormat": "committed",
+          "refId": "B",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "sum(jvm_memory_max_bytes{job=\"moduply\",area=\"heap\"} > 0)",
+          "legendFormat": "max",
+          "refId": "C",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "EC2 CPU · 메모리와 앱 CPU",
+      "type": "timeseries",
+      "description": "",
+      "gridPos": {
+        "x": 12,
+        "y": 122,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "noValue": "데이터 없음",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto"
+          },
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "1 - avg(rate(node_cpu_seconds_total{job=\"host\",mode=\"idle\"}[${window}]))",
+          "legendFormat": "호스트 CPU",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "1 - node_memory_MemAvailable_bytes{job=\"host\"} / node_memory_MemTotal_bytes{job=\"host\"}",
+          "legendFormat": "호스트 메모리",
+          "refId": "B",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "process_cpu_usage{job=\"moduply\"}",
+          "legendFormat": "앱 CPU",
+          "refId": "C",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "title": "GC 정지 횟수",
+      "type": "timeseries",
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 131,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "noValue": "데이터 없음",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "sum(increase(jvm_gc_pause_seconds_count{job=\"moduply\"}[${window}]))",
+          "legendFormat": "전체",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "sum by (action)(increase(jvm_gc_pause_seconds_count{job=\"moduply\"}[${window}]))",
+          "legendFormat": "{{action}}",
+          "refId": "B",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "title": "GC 정지시간",
+      "type": "timeseries",
+      "description": "",
+      "gridPos": {
+        "x": 12,
+        "y": 131,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0,
+          "noValue": "데이터 없음",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "1000 * sum(increase(jvm_gc_pause_seconds_sum{job=\"moduply\"}[${window}]))",
+          "legendFormat": "누적",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "1000 * max(max_over_time(jvm_gc_pause_seconds_max{job=\"moduply\"}[${window}]))",
+          "legendFormat": "최대",
+          "refId": "B",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "EC2 루트 디스크 여유",
+      "type": "timeseries",
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 140,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "noValue": "데이터 없음",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "node_filesystem_avail_bytes{job=\"host\",mountpoint=\"/\"}",
+          "legendFormat": "{{device}}",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "title": "EC2 메모리",
+      "type": "timeseries",
+      "description": "",
+      "gridPos": {
+        "x": 12,
+        "y": 140,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "noValue": "데이터 없음",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "node_memory_MemAvailable_bytes{job=\"host\"}",
+          "legendFormat": "Available",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "node_memory_MemTotal_bytes{job=\"host\"}",
+          "legendFormat": "Total",
+          "refId": "B",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "06   관측 신뢰도  ·  재시작과 수집 공백",
+      "id": 105,
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 149,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 1,
+      "title": "수집 상태   ·   정상 1 / 실패 0",
+      "type": "timeseries",
+      "description": "연결 시도 자체가 누락되면 아래 표본 누락 패널을 확인하세요.",
+      "gridPos": {
+        "x": 0,
+        "y": 150,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "noValue": "데이터 없음",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "up{job=~\"moduply|host\"}",
+          "legendFormat": "{{job}}",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "title": "앱 재시작 횟수",
+      "type": "timeseries",
+      "description": "시작 시각 변화 기준입니다. 수집 공백 안의 여러 번의 재시작은 구분되지 않을 수 있습니다.",
+      "gridPos": {
+        "x": 12,
+        "y": 150,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "noValue": "데이터 없음",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "changes(process_start_time_seconds{job=\"moduply\"}[${window}])",
+          "legendFormat": "재시작",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "title": "수집 실패 횟수   ·   up = 0",
+      "type": "timeseries",
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 159,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "noValue": "데이터 없음",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "count_over_time(up{job=~\"moduply|host\"}[${window}]) - sum_over_time(up{job=~\"moduply|host\"}[${window}])",
+          "legendFormat": "{{job}}",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "title": "수집 표본 누락   ·   최근 1분",
+      "type": "timeseries",
+      "description": "각 대상 1개, 15초 간격 기준입니다. 실패한 수집은 표본이 존재하므로 제외합니다. 수집 시각 흔들림에 따라 일시적 차이가 생길 수 있습니다.",
+      "gridPos": {
+        "x": 12,
+        "y": 159,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "noValue": "데이터 없음",
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "clamp_min(4 - (sum(count_over_time(up{job=\"moduply\"}[1m])) or vector(0)), 0)",
+          "legendFormat": "moduply",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "lab-prom"
+          },
+          "expr": "clamp_min(4 - (sum(count_over_time(up{job=\"host\"}[1m])) or vector(0)), 0)",
+          "legendFormat": "host",
+          "refId": "B",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "type": "text",
+      "title": "미수집 지표와 해석 범위",
+      "gridPos": {
+        "x": 0,
+        "y": 168,
+        "w": 24,
+        "h": 5
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**Grafana 미연결**　CloudWatch 데이터 소스가 없어 RDS CPU·연결·읽기/쓰기 지연·IOPS·크레딧과 EC2 크레딧은 이 화면에서 조회할 수 없습니다.\n\n**Prometheus 미수집**　Tomcat busy thread와 SSE 활성 연결 수. 빈 구간은 0으로 해석하지 마세요. 이동창 건수는 추정값입니다."
+      }
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "type": "custom",
+        "name": "window",
+        "label": "집계 구간",
+        "query": "5m,1h",
+        "current": {
+          "text": "5m",
+          "value": "5m"
+        },
+        "options": [
+          {
+            "text": "5m",
+            "value": "5m",
+            "selected": true
+          },
+          {
+            "text": "1h",
+            "value": "1h",
+            "selected": false
+          }
+        ],
+        "multi": false,
+        "includeAll": false
+      }
+    ]
+  },
+  "description": "서울 시간 · 모든 호출자 포함. 이동창 내 추정 건수는 신규 시계열의 첫 표본과 경계 외삽 때문에 누적값 차이와 다를 수 있습니다."
+}

@@ -1,0 +1,100 @@
+name: moduply-lab
+x-service: &service
+  restart: unless-stopped
+  logging:
+    driver: local
+    options: {max-size: "10m", max-file: "3"}
+services:
+  redis:
+    <<: *service
+    image: redis:7.4-alpine
+    command: redis-server --appendonly yes --maxmemory 192mb --maxmemory-policy noeviction
+    volumes: [redis:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  app:
+    <<: *service
+    image: moduply:lab
+    ports: ["${APP_PRIVATE_IP:?}:18080:8080", "127.0.0.1:8080:8080"]
+    build: ../..
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod,lab
+      RDS_URL: "jdbc:postgresql://${DB_HOST:?}:5432/moduply?sslmode=verify-full&sslrootcert=/app/rds.pem"
+      RDS_USERNAME: labapp
+      RDS_PASSWORD: ${APP_PASSWORD:?}
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      MODUPLY_EVENT_TYPE: spring
+      BINARY_CONTENT_STORAGE_TYPE: local
+      LOCAL_STORAGE_ROOT_PATH: /app/uploads
+      CONTENT_IMPORT_BATCH_ENABLED: "true"
+      CONTENT_IMPORT_BATCH_INITIAL_IMPORT_ENABLED: "true"
+      MODUPLY_CONTENT_BATCH_IMPORT_INITIALIGNOREDCONTENTID: "00000000-0000-4000-8000-000000000001"
+      JWT_SECRET_KEY: ${JWT_KEY:?}
+      ADMIN_EMAIL: admin@lab.invalid
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?}
+      SERVER_FORWARD_HEADERS_STRATEGY: native
+      SPRINGDOC_API_DOCS_ENABLED: "false"
+      SPRINGDOC_SWAGGER_UI_ENABLED: "false"
+      CORS_ALLOWED_ORIGINS: https://agents.moduply.co.kr
+      OAUTH_SUCCESS_URL: https://agents.moduply.co.kr/
+      OAUTH_FAILURE_URL: https://agents.moduply.co.kr/
+      GOOGLE_CLIENT_ID: disabled
+      GOOGLE_CLIENT_SECRET: disabled
+      KAKAO_CLIENT_ID: disabled
+      KAKAO_CLIENT_SECRET: disabled
+      SMTP_USERNAME: disabled
+      SMTP_PASSWORD: disabled
+      SPRING_MAIL_HOST: localhost
+      SPORTS_DB_API_KEY: "${SPORTS_DB_API_KEY:?}"
+      TMDB_READ_ACCESS_TOKEN: "${TMDB_READ_ACCESS_TOKEN:?}"
+      AWS_S3_REGION: ap-northeast-2
+      AWS_S3_BUCKET: disabled
+    volumes:
+      - ./rds.pem:/app/rds.pem:ro
+      - uploads:/app/uploads
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:9091/actuator/prometheus"]
+      interval: 15s
+      timeout: 5s
+      start_period: 90s
+      retries: 6
+  node:
+    <<: *service
+    image: prom/node-exporter:v1.9.1
+    pid: host
+    command: ["--path.rootfs=/host"]
+    volumes: ["/:/host:ro,rslave"]
+    read_only: true
+    cap_drop: [ALL]
+  prometheus:
+    <<: *service
+    image: prom/prometheus:v3.5.0
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.path=/prometheus", "--storage.tsdb.retention.time=15d", "--storage.tsdb.retention.size=4GB"]
+    ports: ["127.0.0.1:9090:9090"]
+    volumes:
+      - ../../monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - metrics:/prometheus
+  grafana:
+    <<: *service
+    image: grafana/grafana:12.1.1
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    ports: ["127.0.0.1:3000:3000"]
+    volumes:
+      - ../../monitoring/provisioning:/etc/grafana/provisioning:ro
+      - ../../monitoring/dashboards:/etc/dashboards:ro
+      - grafana:/var/lib/grafana
+volumes:
+  uploads:
+  redis:
+  metrics:
+  grafana:

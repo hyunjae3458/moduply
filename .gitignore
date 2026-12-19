@@ -66,3 +66,36 @@ cookies.txt
 # Local AI/MCP settings
 .ai/
 .codex/
+
+# Personal deployment
+.terraform/
+*.tfstate*
+*.tfvars*
+*.tfplan
+*.pem
+*.key
+.env.*
+!.env.example
+infra/terraform/crash*.log
+infra/terraform/plan
+/infra/terraform/ssh_second.tf
+/infra/lab/browser/accounts.json
+/infra/lab/browser/sse/public/
+
+# Local notes, working drafts and operational records
+/docs/local/
+/docs/01-error-analysis.md
+/docs/dashboard-request.md
+/docs/plans/
+/docs/01-performance-observation.md
+/docs/02-api-performance-analysis.md
+/docs/03-load-test-plan.md
+/docs/04-load-test-result.md
+/docs/inspect.md
+/docs/metrics-guide.md
+/docs/moduply-lab.md
+/docs/playlist-b-latency.svg
+*.local.md
+/k6/reports/lab/
+/monitoring/backups/
+__pycache__/

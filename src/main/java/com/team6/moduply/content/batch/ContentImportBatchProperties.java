@@ -23,6 +23,9 @@ public class ContentImportBatchProperties {
 
   // 공통 배치 설정
   private boolean enabled;
+  private boolean resumeTmdb;
+  private boolean dailySoccerOnly;
+  private java.util.UUID initialIgnoredContentId;
 
   @NotBlank
   private String tmdbCron;

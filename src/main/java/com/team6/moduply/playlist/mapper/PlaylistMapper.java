@@ -11,7 +11,7 @@ import java.util.List;
 public class PlaylistMapper {
 
   public PlaylistDto toDto(Playlist playlist, PlaylistDto.OwnerDto owner,
-      long subscriberCount, boolean subscribedByMe,
+      boolean subscribedByMe,
       List<PlaylistDto.ContentSummaryDto> contents) {
     return new PlaylistDto(
         playlist.getId(),
@@ -19,7 +19,7 @@ public class PlaylistMapper {
         playlist.getTitle(),
         playlist.getDescription(),
         playlist.getUpdatedAt(),
-        subscriberCount,
+        playlist.getSubscriberCount(),
         subscribedByMe,
         copyContents(contents)
     );

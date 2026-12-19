@@ -28,6 +28,12 @@ public class SportsDbContentImportTasklet implements Tasklet {
 
   @Override
   public RepeatStatus execute(StepContribution contribution, ChunkContext chunkContext) {
+    if (properties.isDailySoccerOnly()) {
+      var result = externalContentImportService.importSportsDbDayEvents(
+          LocalDate.now(), properties.getSportsDbSport(), null);
+      log.info("Sports DB daily saved={}, skipped={}", result.savedCount(), result.skippedCount());
+      return RepeatStatus.FINISHED;
+    }
     boolean initialImport = isInitialImport(chunkContext);
     int daySavedCount = 0;
     int daySkippedCount = 0;

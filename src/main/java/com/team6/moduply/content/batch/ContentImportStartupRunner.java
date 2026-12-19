@@ -51,7 +51,11 @@ public class ContentImportStartupRunner {
   @Order(2)
   public void run() {
     long beforeCount = contentRepository.count();
-    if (beforeCount > 0) {
+    var ignoredId = properties.getInitialIgnoredContentId();
+    boolean onlyFixture = beforeCount == 1 && ignoredId != null
+        && contentRepository.existsById(ignoredId);
+    boolean empty = beforeCount == 0 || onlyFixture;
+    if (!empty && !properties.isResumeTmdb()) {
       log.info("콘텐츠가 이미 존재하여 초기 수집 배치를 건너뜁니다. contentCount={}", beforeCount);
       return;
     }
@@ -62,7 +66,9 @@ public class ContentImportStartupRunner {
         .toJobParameters();
 
     runInitialJob(tmdbContentImportJob, jobParameters);
-    runInitialJob(sportsDbContentImportJob, jobParameters);
+    if (empty && !properties.isDailySoccerOnly()) {
+      runInitialJob(sportsDbContentImportJob, jobParameters);
+    }
 
     long afterCount = contentRepository.count();
     log.info("외부 콘텐츠 초기 수집 배치 완료: beforeCount={}, afterCount={}, increasedCount={}",
@@ -73,8 +79,10 @@ public class ContentImportStartupRunner {
     log.info("외부 콘텐츠 초기 수집 배치 실행 시작: jobName={}, initialRunKey={}",
         job.getName(), jobParameters.getString("initialRunKey"));
     try {
-      jobLauncher.run(job, jobParameters);
-      log.info("외부 콘텐츠 초기 수집 배치 실행 요청 완료: jobName={}", job.getName());
+      var execution = jobLauncher.run(job, jobParameters);
+      if (execution != null) {
+        log.info("초기 수집 결과 jobName={}, status={}", job.getName(), execution.getStatus());
+      }
     } catch (JobExecutionAlreadyRunningException e) {
       log.warn("외부 콘텐츠 초기 수집 배치가 이미 실행 중입니다. jobName={}", job.getName(), e);
     } catch (JobInstanceAlreadyCompleteException e) {

@@ -31,6 +31,9 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 @Slf4j
 public class ContentSearchIndexService {
 
+  @org.springframework.beans.factory.annotation.Value("${moduply.search.disabled:false}")
+  private boolean searchDisabled;
+
   private static final int REBUILD_PAGE_SIZE = 500;
 
   private final ContentSearchRepository contentSearchRepository;
@@ -83,6 +86,7 @@ public class ContentSearchIndexService {
   }
 
   private void runAfterCommit(Runnable action) {
+    if (searchDisabled) return;
     if (!TransactionSynchronizationManager.isSynchronizationActive()) {
       action.run();
       return;

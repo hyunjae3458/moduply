@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import org.springframework.web.util.DisconnectedClientHelper;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 @Slf4j
@@ -24,7 +25,7 @@ public class SseEmitterManager {
     SseEmitter emitter = new SseEmitter(TIMEOUT);
 
     emitter.onCompletion(() -> {
-      log.info("[SSE] 연결 완료 - userId: {}", userId);
+      log.info("[SSE] 연결 종료 - userId: {}", userId);
       emitters.remove(userId, emitter);
     });
 
@@ -33,10 +34,7 @@ public class SseEmitterManager {
       emitters.remove(userId, emitter);
     });
 
-    emitter.onError(e -> {
-      log.error("[SSE] 연결 오류 - userId: {}", userId, e);
-      emitters.remove(userId, emitter);
-    });
+    emitter.onError(e -> handleFailure(userId, emitter, "연결", e));
 
     emitters.put(userId, emitter);
 
@@ -45,15 +43,16 @@ public class SseEmitterManager {
       emitter.send(SseEmitter.event()
           .name("connect")
           .data("connected"));
-    } catch (IOException e) {
-      log.error("[SSE] 초기 이벤트 전송 실패 - userId: {}", userId, e);
-      emitter.completeWithError(e);;
-      emitters.remove(userId, emitter);
+    } catch (IOException | IllegalStateException e) {
+      handleFailure(userId, emitter, "초기 이벤트", e);
+      return emitter;
     }
 
-    // lastEventId 이후 유실된 알림 재전송
-    missedNotificationSender.send(userId, lastEventId, emitter);
-
+    try {
+      missedNotificationSender.send(userId, lastEventId, emitter);
+    } catch (IOException e) {
+      handleFailure(userId, emitter, "유실 알림 재전송", e);
+    }
     return emitter;
   }
 
@@ -74,9 +73,7 @@ public class SseEmitterManager {
 
       emitter.send(event);
     } catch (IOException | IllegalStateException e) {
-      log.error("[SSE] 이벤트 전송 실패 - userId={}", userId, e);
-      emitter.completeWithError(e);
-      emitters.remove(userId, emitter);
+      handleFailure(userId, emitter, "알림 전송", e);
     }
   }
 
@@ -92,10 +89,21 @@ public class SseEmitterManager {
             .name("heartbeat")
             .data("ping"));
       } catch (IOException | IllegalStateException e) {
-        log.error("[SSE] Heartbeat 전송 실패 - userId={}", userId, e);
-        emitter.completeWithError(e);
-        emitters.remove(userId, emitter);
+        handleFailure(userId, emitter, "하트비트", e);
       }
     });
+  }
+
+  // 송신 실패와 컨테이너 onError가 같은 연결에 대해 호출될 수 있다.
+  // IOException 발생 시 요청 종료는 서블릿 컨테이너와 Spring MVC가 담당한다.
+  private void handleFailure(UUID userId, SseEmitter emitter, String operation, Throwable error) {
+    if (!emitters.remove(userId, emitter)) {
+      return;
+    }
+    if (DisconnectedClientHelper.isClientDisconnectedException(error)) {
+      log.debug("[SSE] 클라이언트 연결 종료 - operation={}, userId={}", operation, userId);
+      return;
+    }
+    log.error("[SSE] 처리 실패 - operation={}, userId={}", operation, userId, error);
   }
 }
